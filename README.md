@@ -75,15 +75,24 @@
    git clone https://github.com/kuka7466/video-caption-generator.git
    cd video-caption-generator
    ```
-2. Double-click `start.bat` (or run in terminal):
+2. Double-click **`AI Video Captions`** in the project root (or run `scripts\start.bat` in terminal):
    ```cmd
-   start.bat
+   scripts\start.bat
    ```
-3. Your browser will automatically open to [http://localhost:3000](http://localhost:3000).
+   It automatically downloads FFmpeg (if missing), sets up the Python virtual environment, installs dependencies, initializes SQLite, and opens [http://localhost:3000](http://localhost:3000).
+
+### Option 2: macOS / Linux 1-Click Launch
+
+```bash
+git clone https://github.com/kuka7466/video-caption-generator.git
+cd video-caption-generator
+chmod +x scripts/start.sh
+./scripts/start.sh
+```
 
 ---
 
-### Option 2: Docker Compose
+### Option 3: Docker Compose
 
 ```bash
 git clone https://github.com/kuka7466/video-caption-generator.git
@@ -95,7 +104,7 @@ Open [http://localhost:3000](http://localhost:3000) to start generating captions
 
 ---
 
-### Option 3: Local Development
+### Option 4: Manual Local Development
 
 **Prerequisites:** Python 3.11+, Node.js 20+, FFmpeg
 
@@ -135,7 +144,8 @@ video-caption-generator/
 │   └── caption_styles.py Style definitions & color conversion utilities
 │
 ├── tools/                Bundled portable tools & helpers (FFmpeg downloader)
-├── start.bat             1-Click master Windows launcher
+├── scripts/              Setup, clean, backend/frontend & Unix launch scripts
+├── AI Video Captions.lnk 1-Click Windows desktop/Explorer launcher
 └── docker-compose.yml    Containerized deployment
 ```
 

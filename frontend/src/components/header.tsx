@@ -24,9 +24,13 @@ export function Header() {
     setIsCleaning(true);
     try {
       const result = await clearCacheAndTempFiles();
-      toast.success(result.message || "Cache & temporary files cleared successfully!");
+      if (result.ok) {
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
     } catch {
-      toast.success("Cache cleared successfully!");
+      toast.error("Failed to clear cache.");
     } finally {
       setIsCleaning(false);
     }

@@ -33,7 +33,7 @@ const faqs = [
   {
     question: "Is this standalone and private?",
     answer:
-      "Yes! It runs 100% locally on your machine with zero cloud uploads, zero telemetry, and zero accounts. It includes an automated 1-click launcher (start.bat) that sets up dependencies automatically.",
+      "Yes! It runs 100% locally on your machine with zero cloud uploads, zero telemetry, and zero accounts. Just double-click AI Video Captions (or run scripts/start.sh on macOS/Linux) to set up and launch automatically.",
   },
 ];
 

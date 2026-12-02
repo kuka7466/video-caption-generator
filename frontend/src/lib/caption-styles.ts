@@ -1,13 +1,20 @@
 import configJson from "./caption-styles.config.json";
-import type { CaptionStyle, CaptionStyleConfig } from "~/types/caption";
+import type { AspectRatio, CaptionStyle, CaptionStyleConfig } from "~/types/caption";
 
-const PREVIEW_PHONE_WIDTH = 180;
 const REFERENCE_VIDEO_WIDTH = 1080;
-const PREVIEW_SCALE = PREVIEW_PHONE_WIDTH / REFERENCE_VIDEO_WIDTH;
+
+// Matches CSS frame inner widths in globals.css for accurate 1:1 preview scaling
+export const PREVIEW_STAGE_WIDTHS: Record<Exclude<AspectRatio, "auto">, number> = {
+  vertical: 208,
+  portrait: 228,
+  square: 268,
+  landscape: 428,
+};
 
 function buildStyleConfigs(): Record<CaptionStyle, CaptionStyleConfig> {
   const styles = configJson.styles as Record<string, Record<string, unknown>>;
   const result: Record<string, CaptionStyleConfig> = {};
+  const defaultScale = PREVIEW_STAGE_WIDTHS.vertical / REFERENCE_VIDEO_WIDTH;
 
   for (const [id, raw] of Object.entries(styles)) {
     const fontSize = raw.fontSize as number;
@@ -17,10 +24,10 @@ function buildStyleConfigs(): Record<CaptionStyle, CaptionStyleConfig> {
 
     result[id] = {
       ...(raw as unknown as CaptionStyleConfig),
-      previewFontSize: Math.round(fontSize * PREVIEW_SCALE * 10) / 10,
-      previewOutlineSize: Math.round(outlineSize * PREVIEW_SCALE * 10) / 10,
-      previewShadowDepth: Math.round(shadowDepth * PREVIEW_SCALE * 10) / 10,
-      previewLetterSpacing: Math.round(letterSpacing * PREVIEW_SCALE * 10) / 10,
+      previewFontSize: Math.round(fontSize * defaultScale * 10) / 10,
+      previewOutlineSize: Math.round(outlineSize * defaultScale * 10) / 10,
+      previewShadowDepth: Math.round(shadowDepth * defaultScale * 10) / 10,
+      previewLetterSpacing: Math.round(letterSpacing * defaultScale * 10) / 10,
     };
   }
 

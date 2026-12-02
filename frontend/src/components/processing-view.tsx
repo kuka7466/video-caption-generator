@@ -1,14 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle, Loader2, Upload, Mic, Film, Download } from "lucide-react";
-import { getCaptionJobStatus } from "~/actions/captions";
+import {
+  CheckCircle,
+  Loader2,
+  Upload,
+  Mic,
+  Film,
+  Download,
+  AlertTriangle,
+  XCircle,
+} from "lucide-react";
+import { cancelCaptionJob, getCaptionJobStatus } from "~/actions/captions";
 import type { CaptionJob, CaptionPhase } from "~/types/caption";
 
 interface ProcessingViewProps {
   jobId: string;
+  batchLabel?: string | null;
   onComplete: (jobId: string) => void;
   onError: (error: string) => void;
+  onCancelled?: () => void;
 }
 
 const PHASES: { id: CaptionPhase; label: string; icon: React.ReactNode }[] = [
@@ -19,6 +30,7 @@ const PHASES: { id: CaptionPhase; label: string; icon: React.ReactNode }[] = [
 ];
 
 const PHASE_ORDER: CaptionPhase[] = ["uploading", "transcribing", "burning", "finalizing"];
+const MAX_CONSECUTIVE_POLL_ERRORS = 8;
 
 function getPhaseLabel(phase: CaptionPhase | null): string {
   switch (phase) {
@@ -40,113 +52,153 @@ function getPhaseIndex(phase: CaptionPhase | null): number {
   return PHASE_ORDER.indexOf(phase);
 }
 
-export function ProcessingView({ jobId, onComplete, onError }: ProcessingViewProps) {
+export function ProcessingView({
+  jobId,
+  batchLabel,
+  onComplete,
+  onError,
+  onCancelled,
+}: ProcessingViewProps) {
   const [job, setJob] = useState<CaptionJob | null>(null);
+  const [pollWarning, setPollWarning] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  const onErrorRef = useRef(onError);
+  const onCancelledRef = useRef(onCancelled);
+  const consecutiveErrorsRef = useRef(0);
 
   useEffect(() => {
+    onCompleteRef.current = onComplete;
+    onErrorRef.current = onError;
+    onCancelledRef.current = onCancelled;
+  }, [onComplete, onError, onCancelled]);
+
+  useEffect(() => {
+    let cancelled = false;
+    consecutiveErrorsRef.current = 0;
+
     async function poll() {
       const result = await getCaptionJobStatus(jobId);
-      if (!result) return;
+      if (cancelled) return;
+
+      if (!result) {
+        consecutiveErrorsRef.current += 1;
+        if (consecutiveErrorsRef.current >= MAX_CONSECUTIVE_POLL_ERRORS) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          onErrorRef.current("Job record not found.");
+        }
+        return;
+      }
+
+      if (result.pollError) {
+        consecutiveErrorsRef.current += 1;
+        setPollWarning(result.pollError);
+        if (consecutiveErrorsRef.current >= MAX_CONSECUTIVE_POLL_ERRORS) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          onErrorRef.current("Lost connection to caption backend while processing.");
+        }
+        return;
+      }
+
+      consecutiveErrorsRef.current = 0;
+      setPollWarning(null);
       setJob(result);
 
       if (result.status === "completed") {
         if (intervalRef.current) clearInterval(intervalRef.current);
-        onComplete(jobId);
+        onCompleteRef.current(jobId);
+      } else if (result.status === "cancelled") {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        if (onCancelledRef.current) {
+          onCancelledRef.current();
+        } else {
+          onErrorRef.current("Job cancelled by user.");
+        }
       } else if (result.status === "failed") {
         if (intervalRef.current) clearInterval(intervalRef.current);
-        onError(result.errorMessage ?? "Processing failed. Please try again.");
+        onErrorRef.current(result.errorMessage ?? "Processing failed. Please try again.");
       }
     }
 
-    poll();
-    intervalRef.current = setInterval(poll, 2500);
+    void poll();
+    intervalRef.current = setInterval(() => void poll(), 2000);
 
     return () => {
+      cancelled = true;
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId]);
+
+  const handleCancel = async () => {
+    setIsCancelling(true);
+    await cancelCaptionJob(jobId);
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    if (onCancelledRef.current) {
+      onCancelledRef.current();
+    } else {
+      onErrorRef.current("Job cancelled by user.");
+    }
+  };
 
   const currentPhase = job?.currentPhase ?? null;
   const progress = job?.progress ?? 0;
   const currentPhaseIndex = getPhaseIndex(currentPhase);
 
-  if (job?.status === "failed") {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-red-500/30 bg-red-500/10 p-8">
-        <p className="text-center text-red-400">
-          {job.errorMessage ?? "Processing failed. Please try again."}
-        </p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-6">
-      {/* Video preview placeholder with scanning overlay */}
       <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0a0a0a]">
-        {/* Grid pattern */}
         <div className="bg-grid-scanner absolute inset-0 opacity-20" />
-
-        {/* Scan line animation */}
         <div className="animate-scan-line absolute inset-y-0 w-0.5 bg-gradient-to-b from-transparent via-[#459F94] to-transparent opacity-80" />
 
-        {/* Status badge */}
-        <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 backdrop-blur-sm">
-          <Loader2 className="h-3 w-3 animate-spin text-[#459F94]" />
+        <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 backdrop-blur-sm">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#459F94]" />
           <span className="text-xs font-medium text-white">
             {getPhaseLabel(currentPhase)}
           </span>
         </div>
+
+        {batchLabel && (
+          <div className="absolute top-3 right-3 rounded-full bg-[#459F94]/90 px-3 py-1 text-xs font-semibold text-white">
+            {batchLabel}
+          </div>
+        )}
+
+        {pollWarning && (
+          <div className="absolute right-3 bottom-3 left-3 flex items-center gap-2 rounded-lg bg-amber-500/20 px-3 py-1.5 text-xs text-amber-200 backdrop-blur-sm">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>{pollWarning} Retrying...</span>
+          </div>
+        )}
       </div>
 
-      {/* Phase indicators */}
       <div className="flex items-center justify-between gap-2">
         {PHASES.map((phase, index) => {
           const isCompleted = currentPhaseIndex > index;
           const isActive = currentPhaseIndex === index;
-          const isPending = currentPhaseIndex < index;
 
           return (
-            <div
-              key={phase.id}
-              className="flex flex-1 flex-col items-center gap-1.5"
-            >
+            <div key={phase.id} className="flex flex-1 flex-col items-center gap-1.5">
               <div
                 className={[
                   "flex items-center justify-center rounded-full p-2 transition-colors",
                   isCompleted
-                    ? "bg-green-500/20 text-green-400"
+                    ? "bg-green-500/20 text-green-500"
                     : isActive
-                    ? "bg-[#459F94]/20 text-[#459F94]"
-                    : "bg-muted text-muted-foreground",
-                  isActive ? "animate-pulse" : "",
+                      ? "animate-pulse bg-[#459F94]/20 text-[#459F94]"
+                      : "bg-muted text-muted-foreground",
                 ].join(" ")}
               >
-                {isCompleted ? (
-                  <CheckCircle className="h-4 w-4" />
-                ) : (
-                  phase.icon
-                )}
+                {isCompleted ? <CheckCircle className="h-4 w-4" /> : phase.icon}
               </div>
               <span
                 className={[
                   "text-xs font-medium",
                   isCompleted
-                    ? "text-green-400"
+                    ? "text-green-500"
                     : isActive
-                    ? "text-[#459F94]"
-                    : isPending
-                    ? "text-muted-foreground"
-                    : "text-muted-foreground",
+                      ? "text-[#459F94]"
+                      : "text-muted-foreground",
                 ].join(" ")}
               >
                 {phase.label}
@@ -156,17 +208,28 @@ export function ProcessingView({ jobId, onComplete, onError }: ProcessingViewPro
         })}
       </div>
 
-      {/* Progress bar */}
       <div className="flex items-center gap-3">
-        <div className="h-2 w-full rounded-full bg-muted">
-          <div
-            className="h-2 rounded-full bg-gradient-to-r from-[#459F94] to-[#EDB118] transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        <progress
+          value={progress}
+          max={100}
+          className="studio-progress"
+          aria-label="Caption generation progress"
+        />
         <span className="min-w-[3rem] text-right text-sm font-medium tabular-nums text-muted-foreground">
           {progress}%
         </span>
+      </div>
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => void handleCancel()}
+          disabled={isCancelling}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-500 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+        >
+          <XCircle className="h-3.5 w-3.5" />
+          <span>{isCancelling ? "Cancelling..." : "Cancel Job"}</span>
+        </button>
       </div>
     </div>
   );

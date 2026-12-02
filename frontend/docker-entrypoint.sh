@@ -1,8 +1,7 @@
 #!/bin/sh
 set -e
 
-# Run Prisma migrations/push on startup
-npx prisma db push --skip-generate 2>/dev/null || true
+echo "Syncing SQLite database schema..."
+node ./node_modules/prisma/build/index.js db push --skip-generate
 
-# Start the Next.js server
 exec node server.js

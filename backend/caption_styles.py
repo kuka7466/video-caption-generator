@@ -20,8 +20,11 @@ ASS (Advanced SubStation Alpha) subtitle format is used for styling.
 """
 
 import json
+import re
 from pathlib import Path
 from dataclasses import dataclass
+
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 @dataclass
@@ -58,6 +61,11 @@ class CaptionStyleConfig:
     # - "scale": Subtle scale animation
     # - "bounce": Spring/bounce effect
     animation_type: str
+
+
+def is_valid_hex_color(color: str) -> bool:
+    """Return True if *color* is a valid 6-digit hex color string like '#FFFFFF'."""
+    return bool(isinstance(color, str) and _HEX_COLOR_RE.match(color.strip()))
 
 
 def _clamp_color(value: int) -> int:
@@ -121,10 +129,9 @@ def rgb_to_ass(r: int, g: int, b: int, alpha: int = 0) -> str:
 
 def _load_shared_config() -> dict:
     """
-    Load caption styles configuration from shared JSON file.
+    Load caption styles configuration from local JSON file.
 
-    NOTE: This file is duplicated from frontend/src/shared/caption-styles.config.json
-    Keep both files in sync when making changes to caption styles!
+    Keep in sync with frontend/src/lib/caption-styles.config.json when modifying styles.
 
     Returns:
         Dictionary containing caption styles and output formats

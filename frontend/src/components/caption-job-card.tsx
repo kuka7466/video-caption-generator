@@ -49,7 +49,9 @@ function formatRelativeDate(dateString: string): string {
 }
 
 export function CaptionJobCard({ job }: CaptionJobCardProps) {
-  const styleConfig = CAPTION_STYLE_CONFIGS[job.captionStyle];
+  const styleConfig = CAPTION_STYLE_CONFIGS[job.captionStyle] || {
+    name: job.captionStyle || "Custom",
+  };
   const statusIndicator = getStatusIndicator(job.status);
   const dotClass = `style-dot-${job.captionStyle}`;
 

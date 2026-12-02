@@ -11,11 +11,29 @@ export type CaptionStyle =
   | "spotlight"
   | "retrowave";
 
-export type AnimationType = "highlight" | "karaoke" | "scale" | "bounce" | "stretch" | "glitch" | "slide" | "blur";
+export type AnimationType =
+  | "highlight"
+  | "karaoke"
+  | "scale"
+  | "bounce"
+  | "stretch"
+  | "glitch"
+  | "slide"
+  | "blur";
 
 export type AspectRatio = "auto" | "landscape" | "vertical" | "square" | "portrait";
+export type TextAlignment = "left" | "center" | "right";
+export type BackgroundMode = "none" | "box" | "pill";
+export type ExportQuality = "studio" | "balanced" | "compact";
 
-export type CaptionJobStatus = "pending" | "uploading" | "processing" | "completed" | "failed";
+export type CaptionJobStatus =
+  | "pending"
+  | "uploading"
+  | "processing"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
 export type CaptionPhase = "uploading" | "transcribing" | "burning" | "finalizing";
 
 export interface CaptionStyleConfig {
@@ -45,6 +63,44 @@ export interface CaptionStyleConfig {
   previewLetterSpacing: number;
 }
 
+export interface StyleSettingsPayload {
+  captionStyle: CaptionStyle;
+  captionPosition: number;
+  alignment: TextAlignment;
+  wordsPerSegment: number | null;
+  maxLines: number;
+  fontFamily: string;
+  fontSizeScale: number;
+  textTransform: string;
+  primaryColor: string;
+  highlightColor: string;
+  outlineEnabled: boolean;
+  outlineColor: string;
+  outlineSize: number | null;
+  animationType: string;
+  aspectRatio: AspectRatio;
+  backgroundMode: BackgroundMode;
+  backgroundColor: string;
+  backgroundOpacity: number;
+  hookText: string;
+  hookDuration: number;
+  exportQuality: ExportQuality;
+}
+
+export interface SavedBrandPreset {
+  id: string;
+  name: string;
+  settings: Partial<StyleSettingsPayload>;
+}
+
+export interface SystemCapabilities {
+  ffmpegAvailable: boolean;
+  cudaAvailable: boolean;
+  cudaDeviceCount: number;
+  activeDevice: string;
+  cachedModels: string[];
+}
+
 export interface CaptionJob {
   id: string;
   displayName: string | null;
@@ -57,6 +113,13 @@ export interface CaptionJob {
   progress: number;
   currentPhase: CaptionPhase | null;
   language: string | null;
+  modelSize: string | null;
+  aspectRatio: string | null;
+  fontFamily: string | null;
+  animationType: string | null;
+  alignment: string | null;
+  backgroundMode: string | null;
+  exportQuality: string | null;
   errorMessage: string | null;
   backendJobId: string | null;
   processingTimeMs: number | null;

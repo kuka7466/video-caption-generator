@@ -239,14 +239,16 @@ def devanagari_to_hinglish(text: str) -> str:
     if not text:
         return text
 
-    tokens = text.split(" ")
-    result_tokens = []
-    for token in tokens:
-        if _is_devanagari(token):
-            result_tokens.append(_transliterate_devanagari_word(token))
-        elif _is_arabic_urdu(token):
-            result_tokens.append(_transliterate_urdu_word(token))
+    parts = re.split(r"(\s+)", text)
+    result_parts = []
+    for part in parts:
+        if not part or part.isspace():
+            result_parts.append(part)
+        elif _is_devanagari(part):
+            result_parts.append(_transliterate_devanagari_word(part))
+        elif _is_arabic_urdu(part):
+            result_parts.append(_transliterate_urdu_word(part))
         else:
-            result_tokens.append(token)
+            result_parts.append(part)
 
-    return " ".join(result_tokens)
+    return "".join(result_parts)

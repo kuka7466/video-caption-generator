@@ -205,7 +205,7 @@
       "id": "spotlight",
       "name": "Spotlight",
       "description": "High-impact zoom scale with vibrant punch",
-      "fontName": "Impact",
+      "fontName": "Anton",
       "fontNameFallback": "IBM Plex Sans",
       "fontSize": 115,
       "primaryColor": "#FFFFFF",

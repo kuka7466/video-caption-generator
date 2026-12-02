@@ -1,16 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Cinzel:wght@600;700&family=Inter:wght@600;700;800&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&family=Poppins:wght@700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* Local self-hosted fonts matching backend FFmpeg rendering 1:1 (zero external CDN requests) */
+@font-face {
+  font-family: "Outfit";
+  src: url("/fonts/Outfit.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bangers";
+  src: url("/fonts/Bangers-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("/fonts/BebasNeue-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/Cinzel.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-Bold.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-outfit), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-outfit);
+  --font-sans: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: "Outfit", "Inter", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,7 +106,7 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.99 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -58,22 +114,22 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.965 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.96 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.375rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -85,36 +141,36 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.13 0.005 250);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.18 0.005 250);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.18 0.005 250);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.87 0.00 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.25 0.005 250);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.25 0.005 250);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
+  --accent: oklch(0.32 0.005 250);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.18 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.25 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.556 0 0);
 }
 
@@ -124,11 +180,42 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-outfit), var(--font-geist-sans), sans-serif;
+    font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   }
   html {
-    font-family: var(--font-outfit), var(--font-geist-sans), sans-serif;
+    font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   }
+}
+
+/* ============================================
+   Semantic Progress Bar (no inline styles)
+   ============================================ */
+.studio-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--muted);
+  border: 0;
+}
+
+.studio-progress::-webkit-progress-bar {
+  background-color: var(--muted);
+  border-radius: 9999px;
+}
+
+.studio-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #459F94, #EDB118);
+  border-radius: 9999px;
+  transition: width 0.4s ease;
+}
+
+.studio-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #459F94, #EDB118);
+  border-radius: 9999px;
+  transition: width 0.4s ease;
 }
 
 /* ============================================
@@ -177,7 +264,6 @@
   animation-delay: var(--stagger, 0s);
 }
 
-/* Scroll-triggered reveal */
 .reveal {
   opacity: 0;
   transform: translateY(20px);
@@ -202,7 +288,6 @@
   transform: scale(1);
 }
 
-/* Stagger delay utility classes */
 .stagger-1 { --stagger: 0.1s; }
 .stagger-2 { --stagger: 0.2s; }
 .stagger-3 { --stagger: 0.3s; }
@@ -229,7 +314,7 @@
 }
 
 .phone-mockup-screen {
-  aspect-ratio: 9 / 19.5;
+  aspect-ratio: 9 / 16;
 }
 
 .desktop-mockup-frame {
@@ -257,9 +342,85 @@
   aspect-ratio: 4 / 5;
 }
 
-.max-h-player {
-  max-height: 70vh;
+/* Caption preview overlay driven by scoped CSS custom properties */
+.caption-overlay-track {
+  bottom: var(--cp-bottom, 10%);
 }
+
+.caption-drag-hint {
+  bottom: var(--cp-hint-bottom, 22%);
+}
+
+.caption-text-stage {
+  color: var(--caption-primary, #FFFFFF);
+  font-weight: var(--cp-font-weight, 700);
+  font-style: var(--cp-font-style, normal);
+  font-size: var(--cp-font-size, 20px);
+  font-family: var(--cp-font-family, "Montserrat", sans-serif);
+  letter-spacing: var(--cp-letter-spacing, 0px);
+  word-spacing: var(--cp-word-spacing, normal);
+  text-shadow: var(--cp-text-shadow, 0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.caption-box-backdrop {
+  background-color: var(--cp-bg-rgba, rgba(0, 0, 0, 0.75));
+  padding: 0.22em 0.55em;
+  border-radius: 0.35em;
+}
+
+.caption-pill-active {
+  background-color: var(--cp-bg-rgba, rgba(0, 0, 0, 0.8));
+  padding: 0.08em 0.32em;
+  border-radius: 0.28em;
+}
+
+.caption-hook-banner {
+  background-color: rgba(17, 24, 39, 0.88);
+  color: #ffffff;
+  padding: 0.3em 0.7em;
+  border-radius: 0.4em;
+  font-size: var(--cp-hook-size, 11px);
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.result-overlay-track {
+  bottom: var(--rv-bottom, 10%);
+}
+
+.result-overlay-text {
+  color: var(--rv-primary, #FFFFFF);
+  font-family: var(--rv-font-family, "Montserrat", sans-serif);
+  font-size: var(--rv-font-size, 22px);
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+
+.result-overlay-box {
+  background-color: var(--rv-bg-rgba, rgba(0, 0, 0, 0.75));
+  padding: 0.22em 0.55em;
+  border-radius: 0.35em;
+}
+
+.result-overlay-active-word {
+  color: var(--rv-highlight, #00FFFF);
+}
+
+.result-overlay-pill-word {
+  background-color: var(--rv-bg-rgba, rgba(0, 0, 0, 0.8));
+  padding: 0.06em 0.28em;
+  border-radius: 0.26em;
+}
+
+.caption-stagger-0 { --delay: 0s; }
+.caption-stagger-1 { --delay: 0.45s; }
+.caption-stagger-2 { --delay: 0.9s; }
+.caption-stagger-3 { --delay: 1.35s; }
+.caption-stagger-4 { --delay: 1.8s; }
+.caption-stagger-5 { --delay: 2.25s; }
+.caption-stagger-6 { --delay: 2.7s; }
+.caption-stagger-7 { --delay: 3.15s; }
 
 /* Style indicator dots (all 11 styles) */
 .style-dot-hormozi { background: linear-gradient(135deg, #FFFFFF 50%, #00FFFF 50%); }
@@ -276,9 +437,8 @@
 
 /* Caption animation previews */
 @keyframes captionHighlight {
-  0% { color: var(--caption-primary); }
+  0%, 100% { color: var(--caption-primary); }
   50% { color: var(--caption-highlight); }
-  100% { color: var(--caption-primary); }
 }
 
 @keyframes captionKaraoke {
@@ -299,6 +459,7 @@
 
 .animate-caption-highlight {
   animation: captionHighlight 2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-karaoke {
@@ -313,16 +474,19 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: captionKaraoke 2s linear infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-scale {
   display: inline-block;
   animation: captionScale 2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-bounce {
   display: inline-block;
   animation: captionBounce 2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 @keyframes scanLine {
@@ -334,7 +498,6 @@
   animation: scanLine 2.5s linear infinite;
 }
 
-/* Jitter-inspired subtitle motion keyframes */
 @keyframes captionStretch {
   0%, 100% { transform: scale(1, 1); }
   35% { transform: scale(1.24, 0.82); }
@@ -366,19 +529,23 @@
 .animate-caption-stretch {
   display: inline-block;
   animation: captionStretch 1.8s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-glitch {
   display: inline-block;
   animation: captionGlitch 2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-slide {
   display: inline-block;
   animation: captionSlide 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--delay, 0s);
 }
 
 .animate-caption-blur {
   display: inline-block;
   animation: captionBlur 1.8s ease-out infinite;
+  animation-delay: var(--delay, 0s);
 }

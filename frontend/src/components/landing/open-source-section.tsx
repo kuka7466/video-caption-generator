@@ -69,7 +69,7 @@ export function OpenSourceSection() {
                 <span className="text-green-400">$</span> cd video-caption-generator
               </p>
               <p className="mt-1">
-                <span className="text-green-400">$</span> start.bat
+                <span className="text-green-400">$</span> scripts\start.bat
               </p>
               <p className="mt-2 text-gray-500">
                 # Open http://localhost:3000

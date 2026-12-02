@@ -19,6 +19,13 @@ model CaptionJob {
   progress         Int      @default(0)
   currentPhase     String?
   language         String?
+  modelSize        String?
+  aspectRatio      String?
+  fontFamily       String?
+  animationType    String?
+  alignment        String?  @default("center")
+  backgroundMode   String?  @default("none")
+  exportQuality    String?  @default("studio")
   errorMessage     String?
   backendJobId     String?  @unique
   processingTimeMs Int?

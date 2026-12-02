@@ -9,9 +9,6 @@ import {
   CheckSquare,
   Square,
   Loader2,
-  CheckCircle2,
-  Sparkles,
-  ExternalLink,
   Play,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,7 +26,7 @@ import {
 import { deleteCaptionJobs, deleteCaptionJob } from "~/actions/captions";
 import { CAPTION_STYLE_CONFIGS } from "~/lib/caption-styles";
 import { clientEnv } from "~/lib/env";
-import { formatDuration, formatBytes, cn } from "~/lib/utils";
+import { formatDuration, cn } from "~/lib/utils";
 import type { CaptionJob } from "~/types/caption";
 
 interface HistoryManagerProps {
@@ -75,9 +72,10 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
   const [jobs, setJobs] = useState<CaptionJob[]>(initialJobs);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isDeleting, setIsDeleting] = useState(false);
+  const [hoveredJobId, setHoveredJobId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const backendBaseUrl = clientEnv.NEXT_PUBLIC_BACKEND_URL;
-
   const isAllSelected = jobs.length > 0 && selectedIds.size === jobs.length;
 
   const toggleSelectAll = () => {
@@ -107,7 +105,9 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
       await deleteCaptionJobs(idsToDelete);
       setJobs((prev) => prev.filter((j) => !selectedIds.has(j.id)));
       setSelectedIds(new Set());
-      toast.success(`Deleted ${idsToDelete.length} video${idsToDelete.length > 1 ? "s" : ""}`);
+      toast.success(
+        `Deleted ${idsToDelete.length} video${idsToDelete.length > 1 ? "s" : ""}`,
+      );
       router.refresh();
     } catch {
       toast.error("Failed to delete selected videos");
@@ -116,8 +116,10 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
     }
   };
 
-  const handleSingleDelete = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleSingleDelete = async () => {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
     try {
       await deleteCaptionJob(id);
       setJobs((prev) => prev.filter((j) => j.id !== id));
@@ -157,10 +159,11 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
 
   return (
     <div className="space-y-6">
-      {/* Control Bar: Select All, Selected Count, and Batch Delete */}
+      {/* Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-white p-4 shadow-sm dark:bg-gray-900">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={toggleSelectAll}
             className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-[#459F94] hover:text-[#459F94]"
           >
@@ -179,7 +182,6 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
           )}
         </div>
 
-        {/* Batch Delete Button */}
         {selectedIds.size > 0 && (
           <AlertDialog>
             <AlertDialogTrigger
@@ -195,16 +197,20 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete {selectedIds.size} video{selectedIds.size > 1 ? "s" : ""}?</AlertDialogTitle>
+                <AlertDialogTitle>
+                  Delete {selectedIds.size} video{selectedIds.size > 1 ? "s" : ""}?
+                </AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete the selected {selectedIds.size} captioned video{selectedIds.size > 1 ? "s" : ""} and their subtitle files from local storage.
+                  This will permanently delete the selected {selectedIds.size}{" "}
+                  captioned video{selectedIds.size > 1 ? "s" : ""} and their
+                  subtitle files from local storage.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => void handleBatchDelete()}
-                  className="bg-red-500 hover:bg-red-600"
+                  className="bg-red-500 text-white hover:bg-red-600"
                 >
                   Delete Selected
                 </AlertDialogAction>
@@ -213,6 +219,33 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
           </AlertDialog>
         )}
       </div>
+
+      {/* Single-Item Delete Confirmation Dialog */}
+      <AlertDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteId(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this video?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove the video, subtitles, and job record
+              from local storage.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => void handleSingleDelete()}
+              className="bg-red-500 text-white hover:bg-red-600"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Video Grid */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -226,42 +259,53 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
           const videoDownloadUrl = job.backendJobId
             ? `${backendBaseUrl}/api/download/${job.backendJobId}`
             : null;
+          const isHovered = hoveredJobId === job.id;
 
           return (
             <div
               key={job.id}
               onClick={() => router.push(`/captions/${job.id}`)}
+              onMouseEnter={() => setHoveredJobId(job.id)}
+              onMouseLeave={() => setHoveredJobId(null)}
               className={cn(
                 "group relative cursor-pointer overflow-hidden rounded-xl border bg-white p-4 shadow-sm transition-all hover:shadow-xl dark:bg-gray-900",
                 isSelected
                   ? "border-[#459F94] ring-2 ring-[#459F94]/30"
-                  : "border-border hover:border-[#459F94]/40"
+                  : "border-border hover:border-[#459F94]/40",
               )}
             >
-              {/* Real Video Thumbnail Container */}
-              <div className="relative mb-3 overflow-hidden rounded-xl bg-black">
-                {videoDownloadUrl && job.status === "completed" ? (
-                  <div className="relative aspect-video w-full overflow-hidden">
+              <div className="relative mb-3 overflow-hidden rounded-xl bg-gray-900">
+                {videoDownloadUrl && job.status === "completed" && isHovered ? (
+                  <div className="relative aspect-video w-full overflow-hidden bg-black">
                     <video
                       src={`${videoDownloadUrl}#t=0.5`}
-                      preload="metadata"
+                      autoPlay
                       muted
+                      loop
                       playsInline
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/10 transition-opacity group-hover:bg-black/0" />
                   </div>
                 ) : (
-                  <div className="flex aspect-video items-center justify-center bg-gray-900">
-                    <Film className="h-10 w-10 text-gray-600" />
+                  <div className="flex aspect-video items-center justify-center bg-gradient-to-br from-gray-800 to-gray-950">
+                    {job.status === "completed" ? (
+                      <div className="flex flex-col items-center gap-1.5 text-gray-400 transition-colors group-hover:text-[#459F94]">
+                        <Play className="h-8 w-8" />
+                        <span className="text-[10px] font-medium uppercase tracking-wider">
+                          Hover to preview
+                        </span>
+                      </div>
+                    ) : (
+                      <Film className="h-10 w-10 text-gray-600" />
+                    )}
                   </div>
                 )}
 
-                {/* Selection Checkbox Overlay */}
                 <button
                   type="button"
+                  aria-label={isSelected ? "Deselect video" : "Select video"}
                   onClick={(e) => toggleSelectJob(job.id, e)}
-                  className="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 backdrop-blur-md transition-colors hover:bg-[#459F94]"
+                  className="absolute top-2.5 left-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-black/60 backdrop-blur-md transition-colors hover:bg-[#459F94]"
                 >
                   {isSelected ? (
                     <CheckSquare className="h-4 w-4 text-white" />
@@ -270,17 +314,19 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
                   )}
                 </button>
 
-                {/* Single Delete Button Overlay */}
                 <button
                   type="button"
-                  onClick={(e) => void handleSingleDelete(job.id, e)}
+                  aria-label="Delete video"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPendingDeleteId(job.id);
+                  }}
                   title="Delete Video"
-                  className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-lg bg-black/60 text-red-400 opacity-0 backdrop-blur-md transition-all hover:bg-red-500 hover:text-white group-hover:opacity-100"
+                  className="absolute top-2.5 right-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-black/60 text-red-400 opacity-0 backdrop-blur-md transition-all group-hover:opacity-100 hover:bg-red-500 hover:text-white"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
 
-                {/* Duration Badge */}
                 {job.durationSeconds !== null && (
                   <div className="absolute right-2.5 bottom-2.5 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
                     {formatDuration(job.durationSeconds)}
@@ -288,7 +334,6 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
                 )}
               </div>
 
-              {/* Title / File name */}
               <p
                 className="mb-2 truncate text-sm font-semibold text-gray-900 dark:text-white"
                 title={job.originalFileName}
@@ -296,10 +341,14 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
                 {job.originalFileName}
               </p>
 
-              {/* Style & Language Row */}
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-foreground">
-                  <span className={cn("h-2.5 w-2.5 flex-shrink-0 rounded-lg ring-1 ring-black/20", dotClass)} />
+                  <span
+                    className={cn(
+                      "h-2.5 w-2.5 flex-shrink-0 rounded-full ring-1 ring-black/20",
+                      dotClass,
+                    )}
+                  />
                   {styleConfig.name}
                 </span>
 
@@ -310,10 +359,14 @@ export function HistoryManager({ initialJobs }: HistoryManagerProps) {
                 )}
               </div>
 
-              {/* Status and Date Footer */}
               <div className="flex items-center justify-between border-t border-border/50 pt-2 text-xs text-muted-foreground">
                 <div className="flex items-center gap-1.5">
-                  <span className={cn("h-2 w-2 flex-shrink-0 rounded-lg", statusIndicator.color)} />
+                  <span
+                    className={cn(
+                      "h-2 w-2 flex-shrink-0 rounded-full",
+                      statusIndicator.color,
+                    )}
+                  />
                   <span>{statusIndicator.label}</span>
                 </div>
                 <span>{formatRelativeDate(job.createdAt)}</span>
